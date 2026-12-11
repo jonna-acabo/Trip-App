@@ -5,10 +5,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="J&amp;M Trip">
-<meta name="theme-color" content="#FFF6F8">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
+<script>document.documentElement.setAttribute("data-theme", "light");</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <title>Jonna &amp; Migs Trip</title>
@@ -17,35 +18,35 @@
 <style>
 /* Layout: one-column phone app — sticky trip header, scrolling day-grouped feed, bottom tab bar, floating add button, bottom-sheet forms. */
 :root {
-  --bg: #FFF6F8;        /* blush paper */
-  --card: #FFFFFF;
-  --ink: #3B2A33;       /* plum ink */
-  --muted: #8E7482;
-  --line: #F1DCE4;
-  --rose: #E5638E;      /* lotus pink accent */
-  --rose-soft: #FCE3EC;
+  --bg: #FFFFFF;        /* white */
+  --card: #F4F9FD;
+  --ink: #18324A;       /* deep-sea ink */
+  --muted: #5F7C93;
+  --line: #D5E7F2;
+  --rose: #2387C8;      /* ocean blue accent */
+  --rose-soft: #DAEEFA;
   --mango: #F2A93B;     /* Thai mango */
   --mango-soft: #FDEBD0;
   --leaf: #4F9A7A;      /* Vietnamese leaf green */
   --leaf-soft: #DDF0E6;
   --lav: #8C7BD6;
   --lav-soft: #ECE8FB;
-  --shadow: 0 6px 22px rgba(120, 50, 80, .10);
+  --shadow: 0 6px 22px rgba(20, 70, 110, .10);
   --display: "Fredoka", "Nunito Sans", ui-rounded, system-ui, sans-serif;
   --body: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #1E1519; --card: #2A1E24; --ink: #F7E9EF; --muted: #BFA3B1; --line: #3D2C35;
-    --rose: #F37CA2; --rose-soft: #4A2433; --mango: #F5B95A; --mango-soft: #43321A;
+    --bg: #0E1A23; --card: #16262F; --ink: #E6F2F9; --muted: #93AFC2; --line: #23394A;
+    --rose: #5DB6E8; --rose-soft: #16384D; --mango: #F5B95A; --mango-soft: #43321A;
     --leaf: #6FC29C; --leaf-soft: #1E3A2E; --lav: #A797EC; --lav-soft: #2E2849;
     --shadow: 0 6px 22px rgba(0, 0, 0, .35); color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #1E1519; --card: #2A1E24; --ink: #F7E9EF; --muted: #BFA3B1; --line: #3D2C35;
-  --rose: #F37CA2; --rose-soft: #4A2433; --mango: #F5B95A; --mango-soft: #43321A;
+  --bg: #0E1A23; --card: #16262F; --ink: #E6F2F9; --muted: #93AFC2; --line: #23394A;
+  --rose: #5DB6E8; --rose-soft: #16384D; --mango: #F5B95A; --mango-soft: #43321A;
   --leaf: #6FC29C; --leaf-soft: #1E3A2E; --lav: #A797EC; --lav-soft: #2E2849;
   --shadow: 0 6px 22px rgba(0, 0, 0, .35); color-scheme: dark;
 }
@@ -78,7 +79,7 @@ button { cursor: pointer; }
 .tile .lbl { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
 .tile .big { font-size: 1.45rem; font-weight: 500; margin-top: 2px; }
 .tile .sub { font-size: .78rem; color: var(--muted); }
-.tile.hero { background: linear-gradient(140deg, var(--rose) 0%, #F08AA8 100%); color: #fff; }
+.tile.hero { background: linear-gradient(140deg, var(--rose) 0%, #3EC1D3 100%); color: #fff; }
 .tile.hero .lbl, .tile.hero .sub { color: rgba(255,255,255,.85); }
 
 /* feed */
@@ -117,15 +118,15 @@ button { cursor: pointer; }
 .who-switch button[aria-pressed="true"].migs { border-color: #5B8FD9; background: color-mix(in srgb, #5B8FD9 16%, var(--card)); }
 .who-switch .av { width: 34px; height: 34px; font-size: 1rem; }
 .shopcard { border-radius: 22px; padding: 16px; box-shadow: var(--shadow); color: #fff; }
-.shopcard.jonna { background: linear-gradient(140deg, var(--rose), #F3A0BC); }
-.shopcard.migs { background: linear-gradient(140deg, #5B8FD9, #8DB5EC); }
+.shopcard.jonna { background: linear-gradient(140deg, var(--rose), #4CC9D8); }
+.shopcard.migs { background: linear-gradient(140deg, #4A5FC4, #8C9DEB); }
 .shopcard .lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; opacity: .9; }
 .shopcard .big { font-size: 1.7rem; font-weight: 500; }
 .shopcard .meter { height: 9px; border-radius: 99px; background: rgba(255,255,255,.35); overflow: hidden; margin: 10px 0 6px; }
 .shopcard .meter b { display: block; height: 100%; background: #fff; border-radius: 99px; }
 .shopcard .row { display: flex; justify-content: space-between; gap: 10px; font-size: .82rem; font-weight: 700; }
 .budgetrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 12px; }
-.budgetrow .inp { background: rgba(255,255,255,.92); color: #2B1B23; border: 0; }
+.budgetrow .inp { background: rgba(255,255,255,.92); color: #102434; border: 0; }
 .budgetrow .btn { background: rgba(255,255,255,.25); color: #fff; padding: 10px 14px; }
 .addshop { width: 100%; margin-top: 12px; border: 2px dashed var(--line); background: var(--card); color: var(--ink); border-radius: 18px; padding: 13px; font: 600 1rem var(--display); }
 .prog { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); padding: 16px; margin-top: 8px; }
@@ -237,7 +238,7 @@ button { cursor: pointer; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .ph { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--rose-soft); border: 0; padding: 0; max-width: 100%; }
 .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ph .cap { position: absolute; inset: auto 0 0; padding: 14px 6px 5px; font-size: .68rem; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(40,10,25,.65)); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph .cap { position: absolute; inset: auto 0 0; padding: 14px 6px 5px; font-size: .68rem; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(8,25,40,.65)); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* totals */
 .card { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); padding: 16px; margin-top: 12px; }
@@ -261,11 +262,11 @@ button { cursor: pointer; }
 .tab .e { font-size: 1.25rem; }
 .tab[aria-current="page"] { color: var(--rose); background: var(--rose-soft); }
 .fab { position: fixed; z-index: 26; right: max(18px, calc(env(safe-area-inset-right, 0px) + 18px)); bottom: calc(78px + env(safe-area-inset-bottom, 0px));
-  border: 0; border-radius: 999px; background: var(--rose); color: #fff; font: 600 1rem var(--display); padding: 14px 20px; box-shadow: 0 10px 26px rgba(229, 99, 142, .45); display: flex; align-items: center; gap: 6px; }
+  border: 0; border-radius: 999px; background: var(--rose); color: #fff; font: 600 1rem var(--display); padding: 14px 20px; box-shadow: 0 10px 26px rgba(35, 135, 200, .45); display: flex; align-items: center; gap: 6px; }
 .fab:active { transform: scale(.97); }
 
 /* sheet */
-.scrim { position: fixed; inset: 0; z-index: 40; background: rgba(40, 15, 28, .45); display: flex; align-items: flex-end; justify-content: center; }
+.scrim { position: fixed; inset: 0; z-index: 40; background: rgba(8, 25, 40, .45); display: flex; align-items: flex-end; justify-content: center; }
 .sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; border-radius: 24px 24px 0 0;
   padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .grab { width: 44px; height: 5px; border-radius: 9px; background: var(--line); margin: 2px auto 10px; }
@@ -300,7 +301,7 @@ button { cursor: pointer; }
 .toast { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(140px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: .88rem; max-width: calc(100% - 40px); text-align: center; }
 
 /* photo viewer */
-.viewer { position: fixed; inset: 0; z-index: 50; background: rgba(15, 5, 10, .92); display: flex; flex-direction: column; color: #fff;
+.viewer { position: fixed; inset: 0; z-index: 50; background: rgba(4, 12, 20, .92); display: flex; flex-direction: column; color: #fff;
   padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .viewer .imgbox { flex: 1; display: grid; place-items: center; min-height: 0; }
 .viewer img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
@@ -328,22 +329,22 @@ button { cursor: pointer; }
 .post { border: 0; padding: 0; background: none; text-align: left; width: 100%; }
 .post .frame { position: relative; aspect-ratio: 1; width: 100%; max-width: 100%; border-radius: 34px; overflow: hidden; background: var(--rose-soft); box-shadow: var(--shadow); }
 .post .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.post .who { position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 8px; background: rgba(20, 8, 14, .38); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+.post .who { position: absolute; top: 14px; left: 14px; display: flex; align-items: center; gap: 8px; background: rgba(5, 15, 25, .38); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   color: #fff; padding: 5px 12px 5px 5px; border-radius: 999px; font-size: .78rem; font-weight: 800; }
 .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 .8rem var(--display); color: #fff; flex: none; }
 .av.jonna { background: var(--rose); } .av.migs { background: #5B8FD9; } .av.both { background: var(--lav); }
 .post .pill { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); max-width: calc(100% - 32px); background: rgba(255, 255, 255, .92);
-  color: #2B1B23; padding: 9px 16px; border-radius: 999px; font-weight: 800; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  color: #102434; padding: 9px 16px; border-radius: 999px; font-weight: 800; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 .post .pill .num { color: var(--rose); margin-left: 6px; }
 .post .meta { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px 0; font-size: .78rem; color: var(--muted); }
 .post .meta b { color: var(--ink); }
 .post { position: relative; }
 .post .frame { display: block; border: 0; padding: 0; cursor: pointer; }
 .editbtn { position: absolute; top: 14px; right: 14px; z-index: 2; border: 0; border-radius: 999px; padding: 7px 12px; font-size: .78rem; font-weight: 800;
-  color: #fff; background: rgba(20, 8, 14, .45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  color: #fff; background: rgba(5, 15, 25, .45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .story .editbtn2 { border: 0; background: rgba(255,255,255,.18); color: #fff; border-radius: 999px; padding: 7px 12px; font-size: .78rem; font-weight: 800; margin-left: auto; }
 .story .editbtn2 + .close { margin-left: 0; }
-.morecount { position: absolute; top: 54px; right: 14px; background: rgba(20, 8, 14, .38); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff;
+.morecount { position: absolute; top: 54px; right: 14px; background: rgba(5, 15, 25, .38); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff;
   font-size: .72rem; font-weight: 800; padding: 6px 10px; border-radius: 999px; }
 
 .story { position: fixed; inset: 0; z-index: 50; background: #0d0609; color: #fff; display: flex; justify-content: center; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
@@ -375,7 +376,7 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .bars i.now b { animation-duration: 8s; } }
 @media (max-width: 420px) { .whochip { padding-right: 3px; font-size: 0; gap: 0; } .whochip .av { font-size: .72rem; } }
 @media (max-width: 380px) { .strip { grid-template-columns: 1fr; } .bar { grid-template-columns: 90px minmax(0,1fr) auto; } }
-.sheetwrap { position: fixed; inset: 0; z-index: 99; background: rgba(59,42,51,.45); display: grid; place-items: center; padding: 16px; }
+.sheetwrap { position: fixed; inset: 0; z-index: 99; background: rgba(16,40,60,.45); display: grid; place-items: center; padding: 16px; }
 .who-pick { background: var(--bg); color: var(--ink); border-radius: 24px; padding: 28px 22px; text-align: center; max-width: 360px; width: 100%; }
 .who-pick h2 { font: 600 1.3rem var(--display); margin: 8px 0 4px; }
 .top { padding-top: env(safe-area-inset-top); }
@@ -390,18 +391,18 @@ button { cursor: pointer; }
 .ppin.done b { background: #9DB8A6; }
 .itmap .plabel { display: none; }
 .itmap.showlabels .plabel { display: block; }
-.plabel { position: absolute; left: 50%; top: calc(100% + 3px); transform: translateX(-50%); white-space: nowrap; font: 800 11px/1.2 var(--body); color: #3B2A33; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; pointer-events: none; }
+.plabel { position: absolute; left: 50%; top: calc(100% + 3px); transform: translateX(-50%); white-space: nowrap; font: 800 11px/1.2 var(--body); color: #18324A; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; pointer-events: none; }
 .sph { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; }
 .sph img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; flex: none; cursor: zoom-in; }
-.lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(20,12,16,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; }
+.lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(5,14,22,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; }
 .lightbox img { max-width: 100%; max-height: 82vh; border-radius: 16px; }
 .lightbox span { color: #fff; font-size: .8rem; opacity: .7; }
 .maprow { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
 .maprow a { text-decoration: none; }
 .stop .dot.n { width: 26px; height: 26px; margin-top: 10px; display: grid; place-items: center; font: 800 12px/1 var(--body); color: var(--rose); }
 .stop.done .dot.n { color: #fff; }
-.leaflet-popup-content { font: 600 13px/1.4 var(--body); color: #3B2A33; }
-.leaflet-popup-content a { color: #E5638E; }
+.leaflet-popup-content { font: 600 13px/1.4 var(--body); color: #18324A; }
+.leaflet-popup-content a { color: #2387C8; }
 
 </style>
 </head><body>
@@ -802,7 +803,7 @@ function spendingView() {
       html += `<button class="item${isUnpaid(e) ? " unpaid" : ""}" data-open="${esc(e.id)}">
         <span class="ico">${ph ? `<img src="${blob(esc(ph))}" alt="" loading="lazy">` : esc(CAT_EMOJI[e.category] || "🎀")}</span>
         <span style="min-width:0"><div class="t">${isUnpaid(e) ? '<span class="due">Unpaid</span> ' : ""}${esc(e.title || e.category)}</div>
-          <div class="m">${esc(catName(e.category))} · ${isUnpaid(e) ? "to pay" : "paid"} by ${esc(PNAME[e.paidBy] || "—")}${e.method ? ` · ${esc(METHOD_EMOJI[e.method] || "")} ${esc(e.method)}` : ""}${e.forWhom && e.forWhom !== "both" ? " · for " + esc(PNAME[e.forWhom]) : ""}
+          <div class="m">${esc(catName(e.category))} · ${isUnpaid(e) ? "to pay" : "paid"} by ${esc(PNAME[e.paidBy] || "—")}${e.paidBy === "both" ? " (" + peso((e.php || 0) / 2) + " each)" : ""}${e.method ? ` · ${esc(METHOD_EMOJI[e.method] || "")} ${esc(e.method)}` : ""}${e.forWhom && e.forWhom !== "both" ? " · for " + esc(PNAME[e.forWhom]) : ""}
           ${e.photos?.length ? ` · <span class="pcount">📷 ${e.photos.length}</span>` : ""}</div></span>
         <span class="amt"><div class="p num">${peso(e.php)}</div>${e.currency !== "PHP" ? `<div class="l num">${esc(local(e.amount, e.currency))}</div>` : ""}</span>
       </button>`;
@@ -1120,11 +1121,11 @@ function totalsView() {
   // who paid (paid items only)
   let jonnaPaid = 0, migsPaid = 0;
   for (const e of list) {
-    if (!e.paidBy || !["jonna", "migs"].includes(e.paidBy) || isUnpaid(e)) continue;
+    if (!e.paidBy || !["jonna", "migs", "both"].includes(e.paidBy) || isUnpaid(e)) continue;
     const v = e.php || 0;
-    if (e.paidBy === "jonna") jonnaPaid += v; else migsPaid += v;
+    if (e.paidBy === "both") { jonnaPaid += v / 2; migsPaid += v / 2; } else if (e.paidBy === "jonna") jonnaPaid += v; else migsPaid += v;
   }
-  const unk = list.filter((e) => !e.paidBy || !["jonna", "migs"].includes(e.paidBy)).length;
+  const unk = list.filter((e) => !e.paidBy || !["jonna", "migs", "both"].includes(e.paidBy)).length;
   const fees = S.wd.reduce((a, w) => a + (w.feePhp || 0), 0);
   const methods = rows(METHODS.map(([m, em]) => [`${em} ${m}`, sum((e) => e.method === m), "var(--lav)"]).filter((r) => r[1] > 0));
   const noMethod = list.filter((e) => !e.method).length;
@@ -1145,6 +1146,7 @@ function totalsView() {
     <div class="card"><h3>Who paid</h3>
       <div class="pay"><div><div class="small muted">💗 Jonna paid</div><div class="num" style="font-size:1.15rem">${peso(jonnaPaid)}</div></div>
       <div><div class="small muted">💙 Migs paid</div><div class="num" style="font-size:1.15rem">${peso(migsPaid)}</div></div></div>
+      <div class="small muted" style="margin-top:8px">Purchases paid by <b>Both</b> are split in half and added to each of you.</div>
       ${unk ? `<div class="small muted" style="margin-top:10px">${unk} item${unk > 1 ? "s don't" : " doesn't"} have a payer yet.</div>` : ""}</div>
     <div class="card"><h3>By country</h3>${countries}</div>
     <div class="card"><h3>By category</h3>${cats || '<div class="muted small">Nothing yet.</div>'}</div>
@@ -1195,7 +1197,7 @@ function drawSheet() {
     <div class="field"><span>Status</span>${seg("status", [["paid", "✅ Paid"], ["unpaid", "⏳ Unpaid"]], x.status === "unpaid" ? "unpaid" : "paid")}</div>
     <div class="field"><span>${x.status === "unpaid" ? "Will pay with" : "Paid with"}</span><div class="chips">${METHODS.map(([m, em]) => `<button type="button" class="chip" data-set="method" data-val="${m}" aria-pressed="${m === x.method}">${em} ${m}</button>`).join("")}</div></div>
     <div class="two">
-      <div class="field"><span>${x.status === "unpaid" ? "Will be paid by" : "Paid by"}</span>${seg("paidBy", PEOPLE, x.paidBy)}</div>
+      <div class="field"><span>${x.status === "unpaid" ? "Will be paid by" : "Paid by"}</span>${seg("paidBy", [...PEOPLE, ["both", "Both ½"]], x.paidBy)}</div>
       <div class="field"><span>For</span>${seg("forWhom", [["both", "Both"], ["jonna", "Jonna"], ["migs", "Migs"]], x.forWhom)}</div>
     </div>
     <div class="two">
@@ -1497,7 +1499,7 @@ function mountMap() {
     L.marker(p, { icon, zIndexOffset: 100 - i }).addTo(itMap)
       .bindPopup(`<b>${i + 1}. ${esc(x.title)}</b><br>${x.start ? esc(t12(x.start)) + " · " : ""}${esc(x.place)}<br><a href="${esc(GMAP(x))}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`);
   });
-  if (pts.length > 1) L.polyline(pts, { color: "#E5638E", weight: 4, opacity: .8 }).addTo(itMap);
+  if (pts.length > 1) L.polyline(pts, { color: "#2387C8", weight: 4, opacity: .8 }).addTo(itMap);
   const fit = () => {
     if (!itMap) return;
     itMap.invalidateSize();
