@@ -1206,7 +1206,7 @@ function drawSheet() {
     <div class="field"><span>Status</span>${seg("status", [["paid", "✅ Paid"], ["unpaid", "⏳ Unpaid"]], x.status === "unpaid" ? "unpaid" : "paid")}</div>
     <div class="field"><span>${x.status === "unpaid" ? "Will pay with" : "Paid with"}</span><div class="chips">${METHODS.map(([m, em]) => `<button type="button" class="chip" data-set="method" data-val="${m}" aria-pressed="${m === x.method}">${em} ${m}</button>`).join("")}</div></div>
     <div class="two">
-      <div class="field"><span>${x.status === "unpaid" ? "Will be paid by" : "Paid by"}</span>${seg("paidBy", [...PEOPLE, ["both", "Both"]], x.paidBy)}</div>
+      <div class="field"><span>${x.status === "unpaid" ? "Will be paid by" : "Paid by"}</span>${seg("paidBy", [["both", "Both"], ...PEOPLE], x.paidBy)}</div>
       <div class="field"><span>For</span>${seg("forWhom", [["both", "Both"], ["jonna", "Jonna"], ["migs", "Migs"]], x.forWhom)}</div>
     </div>
     <div class="two">
