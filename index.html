@@ -71,13 +71,20 @@ button { cursor: pointer; }
 /* travel docs */
 .phase { flex-wrap: wrap; }
 .phase .chip { flex: 1 1 auto; }
-.rem.doc { grid-template-columns: 40px minmax(0, 1fr) auto; }
-.dfiles { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.rem.doc { grid-template-columns: 40px minmax(0, 1fr); align-items: start; }
+.rem.doc .tick { margin-top: 2px; }
+.dperson { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+.dwho { flex: none; min-width: 66px; padding-top: 6px; font-size: .74rem; font-weight: 800; color: var(--muted); }
+.dwho.jonna { color: var(--rose); }
+.dwho.migs { color: #4A5FC4; }
+.dfiles { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.dadd { display: inline-flex; align-items: center; border: 1.5px dashed var(--line); border-radius: 10px; padding: 6px 10px; font-size: .74rem; font-weight: 800; color: var(--rose); background: var(--card); }
 .dfile { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; padding: 4px 9px 4px 4px; font-size: .74rem; font-weight: 700; color: var(--ink); }
 .dfile img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
 .dfile i { font-style: normal; width: 28px; height: 28px; display: grid; place-items: center; background: var(--rose-soft); border-radius: 6px; }
 .dfile span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
 .dadd { cursor: pointer; }
+.dadd:hover { border-color: var(--rose); }
 .docview { position: fixed; inset: 0; z-index: 210; background: rgba(5, 14, 22, .92); display: flex; flex-direction: column; }
 .dvbar { display: flex; align-items: center; gap: 8px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; color: #fff; }
 .dvbar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1630,20 +1637,23 @@ async function seedDocs() {
 }
 function docRowHtml(r) {
   const files = r.files || [];
+  const chips = (list) => list.map((f) => `<button class="dfile" data-docopen="${esc(r.id)}|${esc(f.id)}">${(f.type || "").startsWith("image/") ? `<img src="${blob(esc(f.id))}" alt="">` : "<i>📄</i>"}<span>${esc(f.name || "File")}</span></button>`).join("");
+  const person = (p, label) => `<div class="dperson"><span class="dwho ${p}">${label}</span><div class="dfiles">${chips(files.filter((f) => f.who === p))}${S.canWrite ? `<label class="dadd">📎 Add<input type="file" data-docfile="${esc(r.id)}|${p}" accept="image/*,application/pdf" multiple hidden></label>` : ""}</div></div>`;
+  const shared = files.filter((f) => f.who !== "jonna" && f.who !== "migs");
   return `<div class="rem doc${r.done ? " done" : ""}">
       <button class="tick" data-remtick="${esc(r.id)}" aria-label="${r.done ? "Mark as not ready" : "Mark as ready"}" ${S.canWrite ? "" : "disabled"}>${r.done ? "✓" : ""}</button>
       <span style="min-width:0"><button class="rt" data-remopen="${esc(r.id)}">${esc(r.text)}</button>
-        ${r.done ? `<div class="rs2">✓ Ready${files.length ? ` · ${files.length} file${files.length === 1 ? "" : "s"}` : ""}</div>` : r.note ? `<div class="rs2">${esc(r.note)}</div>` : ""}
-        ${files.length ? `<div class="dfiles">${files.map((f) => `<button class="dfile" data-docopen="${esc(r.id)}|${esc(f.id)}">${(f.type || "").startsWith("image/") ? `<img src="${blob(esc(f.id))}" alt="">` : "<i>📄</i>"}<span>${esc(f.name || "File")}</span></button>`).join("")}</div>` : ""}</span>
-      ${S.canWrite ? `<label class="logx dadd">📎 Add<input type="file" data-docfile="${esc(r.id)}" accept="image/*,application/pdf" multiple hidden></label>` : "<span></span>"}
+        ${r.done ? `<div class="rs2">✓ Ready</div>` : r.note ? `<div class="rs2">${esc(r.note)}</div>` : ""}
+        ${person("jonna", "💗 Jonna")}${person("migs", "💙 Migs")}
+        ${shared.length ? `<div class="dperson"><span class="dwho">Shared</span><div class="dfiles">${chips(shared)}</div></div>` : ""}</span>
     </div>`;
 }
 document.addEventListener("change", async (ev) => {
-  const id = ev.target.dataset && ev.target.dataset.docfile;
+  const [id, who] = ((ev.target.dataset && ev.target.dataset.docfile) || "").split("|");
   if (!id) return;
   const r = S.reminders.find((x) => x.id === id);
   if (!r || !S.assets) return;
-  const files = [...(r.files || [])];
+  const added = [];
   const picked = [...ev.target.files];
   ev.target.value = "";
   toast(`Uploading ${picked.length} file${picked.length === 1 ? "" : "s"}…`);
@@ -1653,10 +1663,12 @@ document.addEventListener("change", async (ev) => {
       const b = isImg ? await compress(f) : f;
       const type = isImg ? "image/jpeg" : (f.type || "application/pdf");
       const up = await S.assets.upload(b, { type });
-      files.push({ id: up.id, name: f.name, type });
+      added.push({ id: up.id, name: f.name, type, who: who || "" });
     } catch { toast(`Couldn't add ${f.name}. Try a smaller file or a screenshot.`); }
   }
-  try { await S.db.doc("reminders/" + id).update({ files }); toast("Saved 📎"); } catch { toast("Couldn't save. Try again."); }
+  if (!added.length) return;
+  const latest = (S.reminders.find((x) => x.id === id) || r).files || [];
+  try { await S.db.doc("reminders/" + id).update({ files: [...latest, ...added] }); toast("Saved 📎"); } catch { toast("Couldn't save. Try again."); }
 });
 document.addEventListener("click", async (ev) => {
   const b = ev.target.closest && ev.target.closest("[data-docopen]");
