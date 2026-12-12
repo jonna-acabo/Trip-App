@@ -68,6 +68,24 @@ button { cursor: pointer; }
     radial-gradient(55vmax 55vmax at 100% 40%, rgba(110, 215, 228, .5), transparent 65%),
     radial-gradient(60vmax 60vmax at 15% 100%, rgba(170, 182, 245, .45), transparent 65%); }
 
+/* travel docs */
+.phase { flex-wrap: wrap; }
+.phase .chip { flex: 1 1 auto; }
+.rem.doc { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.dfiles { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.dfile { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; padding: 4px 9px 4px 4px; font-size: .74rem; font-weight: 700; color: var(--ink); }
+.dfile img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
+.dfile i { font-style: normal; width: 28px; height: 28px; display: grid; place-items: center; background: var(--rose-soft); border-radius: 6px; }
+.dfile span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.dadd { cursor: pointer; }
+.docview { position: fixed; inset: 0; z-index: 210; background: rgba(5, 14, 22, .92); display: flex; flex-direction: column; }
+.dvbar { display: flex; align-items: center; gap: 8px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; color: #fff; }
+.dvbar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dvbar a, .dvbar button { color: #fff; background: rgba(255, 255, 255, .15); border: 0; border-radius: 999px; padding: 7px 12px; font-weight: 700; text-decoration: none; font-size: .85rem; white-space: nowrap; }
+.dvbody { flex: 1; display: grid; place-items: center; padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); min-height: 0; }
+.dvbody img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+.dvbody iframe { width: 100%; height: 100%; border: 0; border-radius: 12px; background: #fff; }
+
 /* header */
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); padding-block: 14px 10px; }
 .brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -606,7 +624,7 @@ button { cursor: pointer; }
     };
     const pcol = F.collection(fs, P("photos"));
     const cassets = {
-      async upload(blob) { const data = await shrink(blob); const r = F.doc(pcol); URLS[r.id] = data; F.setDoc(r, { data }).catch(softFail); return { id: r.id }; },
+      async upload(blob) { const data = (blob.type || "").startsWith("image/") ? await shrink(blob) : await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); }); if (data.length > 950000) throw new Error("too-big"); const r = F.doc(pcol); URLS[r.id] = data; F.setDoc(r, { data }).catch(softFail); return { id: r.id }; },
       async delete(id) { delete URLS[id]; F.deleteDoc(F.doc(pcol, id)).catch(softFail); }
     };
     await new Promise((res) => {
@@ -1020,6 +1038,7 @@ async function saveIt() {
 }
 
 function remindersView() {
+  if (S.phase === "docs") seedDocs();
   const all = S.reminders, list = all.filter((r) => (r.phase || "before") === S.phase);
   const doneAll = all.filter((r) => r.done).length;
   const todo = list.filter((r) => !r.done).sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
@@ -1027,7 +1046,7 @@ function remindersView() {
   const row = (r) => S.remEdit === r.id ? `<div class="rem" style="grid-template-columns:minmax(0,1fr)">
       <form data-form="remedit" data-id="${esc(r.id)}" style="display:flex;flex-direction:column;gap:8px">
         <input class="inp" id="rem-edit-text" maxlength="80" value="${esc(r.text)}">
-        <div class="seg" role="group">${[["before", "Before the trip"], ["during", "During the trip"]].map(([v, l]) => `<button type="button" data-remphase="${v}" aria-pressed="${(r.phase || "before") === v}">${l}</button>`).join("")}</div>
+        <div class="seg" role="group">${[["before", "Before"], ["during", "During"], ["docs", "Travel docs"]].map(([v, l]) => `<button type="button" data-remphase="${v}" aria-pressed="${(r.phase || "before") === v}">${l}</button>`).join("")}</div>
         <div class="seg" role="group" aria-label="Who buys it">${[["jonna", "💗 Jonna"], ["migs", "💙 Migs"], ["", "Anyone"]].map(([v, l]) => `<button type="button" data-remwhoset="${v}" aria-pressed="${(r.who || "") === v}">${l}</button>`).join("")}</div>
         <div class="actions" style="margin:0"><button type="button" class="btn danger" data-remdel="${esc(r.id)}">Delete</button>
           <button type="button" class="btn ghost" data-remcancel>Cancel</button><button class="btn pri">Save</button></div></form></div>`
@@ -1041,18 +1060,21 @@ function remindersView() {
         <span class="av ${r.who === "jonna" || r.who === "migs" ? r.who : "any"}">${r.who === "jonna" || r.who === "migs" ? initial(r.who) : "?"}</span>${esc(r.done ? (PNAME[r.doneBy] || "—") : (PNAME[r.who] || "Anyone"))}</button>
       ${S.canWrite ? `<button class="logx" data-remlog="${esc(r.id)}">＋ ₱</button>` : "<span></span>"}
     </div>`;
+  const docRow = (r) => S.remEdit === r.id ? row(r) : docRowHtml(r);
+  const pick = S.phase === "docs" ? docRow : row;
   const pct = all.length ? doneAll / all.length * 100 : 0;
   return `<div class="prog"><div class="small muted" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.72rem">Trip checklist</div>
       <div class="big">${doneAll} of ${all.length} done ${all.length && doneAll === all.length ? "🎉" : "🧳"}</div>
       <div class="meter"><b style="width:${pct.toFixed(1)}%"></b></div></div>
     <div class="phase" role="group" aria-label="When">
       <button class="chip" data-phase="before" aria-pressed="${S.phase === "before"}">✈️ Before the trip · ${all.filter((r) => (r.phase || "before") === "before" && !r.done).length}</button>
-      <button class="chip" data-phase="during" aria-pressed="${S.phase === "during"}">🌴 During the trip · ${all.filter((r) => r.phase === "during" && !r.done).length}</button></div>
-    ${S.canWrite ? `<form class="newrem" data-form="rem"><input class="inp" id="rem-new" maxlength="80" placeholder="${S.phase === "before" ? "Add something to buy or prepare…" : "Add something to buy or do there…"}" autocomplete="off">
+      <button class="chip" data-phase="during" aria-pressed="${S.phase === "during"}">🌴 During the trip · ${all.filter((r) => r.phase === "during" && !r.done).length}</button>
+      <button class="chip" data-phase="docs" aria-pressed="${S.phase === "docs"}">📄 Travel docs · ${all.filter((r) => r.phase === "docs" && !r.done).length}</button></div>
+    ${S.canWrite ? `<form class="newrem" data-form="rem"><input class="inp" id="rem-new" maxlength="80" placeholder="${S.phase === "docs" ? "Add a requirement or document…" : S.phase === "before" ? "Add something to buy or prepare…" : "Add something to buy or do there…"}" autocomplete="off">
       <button class="btn">Add</button></form>` : ""}
-    ${todo.length ? `<div class="list">${todo.map(row).join("")}</div>` : `<div class="empty"><div class="art">${S.phase === "before" ? "🧳" : "🌴"}</div><h3>${list.length ? "All done!" : "Nothing on this list"}</h3>
+    ${todo.length ? `<div class="list">${todo.map(pick).join("")}</div>` : `<div class="empty"><div class="art">${S.phase === "docs" ? "📄" : S.phase === "before" ? "🧳" : "🌴"}</div><h3>${list.length ? "All done!" : "Nothing on this list"}</h3>
       <p>${list.length ? "Everything here is ticked off." : "Type something above, like sunscreen or pasalubong for Mama, and it shows up on both phones."}</p></div>`}
-    ${done.length ? `<div class="donehead">Done · ${done.length}</div><div class="list">${done.map(row).join("")}</div>` : ""}
+    ${done.length ? `<div class="donehead">Done · ${done.length}</div><div class="list">${done.map(pick).join("")}</div>` : ""}
     <div class="small muted" style="margin:12px 4px">Tap an item to rename it, move it or delete it. <b>＋ ₱</b> logs what you paid for it as an expense.</div>`;
 }
 
@@ -1580,6 +1602,89 @@ async function geoFill() {
 }
 const _render = render;
 render = function () { _render(); if (S.view === "itinerary" && S.ready && !S.err) mountMap(); else if (itMap) { try { itMap.remove(); } catch { /* gone */ } itMap = null; } };
+
+/* ---------------------------------------------------------------- travel docs */
+const DOC_DEFAULTS = [
+  ["doc-01-passport", "Passports (valid 6+ months after Feb 19, 2027)", "Both of you. Check the expiry dates now."],
+  ["doc-02-flights", "Flight tickets", "Upload the e-tickets: MNL → HCMC, HCMC → BKK, BKK → MNL."],
+  ["doc-03-stays", "Hotel & Airbnb bookings", "Upload the Airbnb (Ho Chi Minh) and Bangkok hotel confirmations."],
+  ["doc-04-etravel", "eTravel registration (Philippines)", "Free at etravel.gov.ph, within 3 days before you fly out. Save the QR code."],
+  ["doc-05-traveltax", "Travel tax receipt (TIEZA)", "Upload the receipt, or note if it's already in your ticket."],
+  ["doc-06-employment", "Certificate of employment / approved leave", "PH immigration may ask. Bring a printed copy and a valid ID."],
+  ["doc-07-insurance", "Travel insurance policy", "Upload the policy PDF."],
+  ["doc-08-tdac", "Thailand Digital Arrival Card (TDAC)", "Free at tdac.immigration.go.th. Submit within 3 days before Feb 13. Save the QR."],
+  ["doc-09-funds", "Proof of funds / cash", "Thailand can ask for up to 20,000 THB per person, in cash or bank proof."],
+  ["doc-10-vietnam", "Vietnam entry: visa-free for Filipinos (up to 21 days)", "No visa needed. Keep your onward ticket to Bangkok handy."],
+];
+let docsSeeded = false;
+async function seedDocs() {
+  if (docsSeeded || !S.ready || !S.canWrite || !S.db) return;
+  docsSeeded = true;
+  if (S.reminders.some((r) => r.phase === "docs")) return;
+  const t = Date.now();
+  for (let i = 0; i < DOC_DEFAULTS.length; i++) {
+    const [id, text, note] = DOC_DEFAULTS[i];
+    if (S.reminders.some((r) => r.id === id)) continue;
+    try { await S.db.doc("reminders/" + id).set({ text, note, phase: "docs", done: false, files: [], createdAt: new Date(t + i * 1000).toISOString(), createdBy: S.me }); } catch { /* try again next time */ }
+  }
+}
+function docRowHtml(r) {
+  const files = r.files || [];
+  return `<div class="rem doc${r.done ? " done" : ""}">
+      <button class="tick" data-remtick="${esc(r.id)}" aria-label="${r.done ? "Mark as not ready" : "Mark as ready"}" ${S.canWrite ? "" : "disabled"}>${r.done ? "✓" : ""}</button>
+      <span style="min-width:0"><button class="rt" data-remopen="${esc(r.id)}">${esc(r.text)}</button>
+        ${r.done ? `<div class="rs2">✓ Ready${files.length ? ` · ${files.length} file${files.length === 1 ? "" : "s"}` : ""}</div>` : r.note ? `<div class="rs2">${esc(r.note)}</div>` : ""}
+        ${files.length ? `<div class="dfiles">${files.map((f) => `<button class="dfile" data-docopen="${esc(r.id)}|${esc(f.id)}">${(f.type || "").startsWith("image/") ? `<img src="${blob(esc(f.id))}" alt="">` : "<i>📄</i>"}<span>${esc(f.name || "File")}</span></button>`).join("")}</div>` : ""}</span>
+      ${S.canWrite ? `<label class="logx dadd">📎 Add<input type="file" data-docfile="${esc(r.id)}" accept="image/*,application/pdf" multiple hidden></label>` : "<span></span>"}
+    </div>`;
+}
+document.addEventListener("change", async (ev) => {
+  const id = ev.target.dataset && ev.target.dataset.docfile;
+  if (!id) return;
+  const r = S.reminders.find((x) => x.id === id);
+  if (!r || !S.assets) return;
+  const files = [...(r.files || [])];
+  const picked = [...ev.target.files];
+  ev.target.value = "";
+  toast(`Uploading ${picked.length} file${picked.length === 1 ? "" : "s"}…`);
+  for (const f of picked) {
+    try {
+      const isImg = (f.type || "").startsWith("image/") || /\.(heic|heif|jpe?g|png|webp|gif)$/i.test(f.name);
+      const b = isImg ? await compress(f) : f;
+      const type = isImg ? "image/jpeg" : (f.type || "application/pdf");
+      const up = await S.assets.upload(b, { type });
+      files.push({ id: up.id, name: f.name, type });
+    } catch { toast(`Couldn't add ${f.name}. Try a smaller file or a screenshot.`); }
+  }
+  try { await S.db.doc("reminders/" + id).update({ files }); toast("Saved 📎"); } catch { toast("Couldn't save. Try again."); }
+});
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest && ev.target.closest("[data-docopen]");
+  if (!b) return;
+  ev.stopPropagation();
+  const [rid, fid] = b.dataset.docopen.split("|");
+  const r = S.reminders.find((x) => x.id === rid), f = (r && r.files || []).find((x) => x.id === fid);
+  if (!f) return;
+  let url = blob(fid);
+  if (url.startsWith("data:")) { try { url = URL.createObjectURL(await (await fetch(url)).blob()); } catch { /* keep data url */ } }
+  const isImg = (f.type || "").startsWith("image/");
+  const v = document.createElement("div");
+  v.className = "docview";
+  v.innerHTML = `<div class="dvbar"><b>${esc(f.name || "File")}</b><a href="${url}" download="${esc(f.name || "file")}" target="_blank" rel="noopener">Open ↗</a>${S.canWrite ? `<button type="button" data-dvdel>Remove</button>` : ""}<button type="button" data-dvclose aria-label="Close">✕</button></div>
+    <div class="dvbody">${isImg ? `<img src="${url}" alt="${esc(f.name || "File")}">` : `<iframe src="${url}" title="${esc(f.name || "File")}"></iframe>`}</div>`;
+  v.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-dvclose]") || e.target === v) { v.remove(); return; }
+    const del = e.target.closest("[data-dvdel]");
+    if (!del) return;
+    if (!del.dataset.sure) { del.dataset.sure = "1"; del.textContent = "Tap again to remove"; return; }
+    try {
+      await S.db.doc("reminders/" + rid).update({ files: (r.files || []).filter((x) => x.id !== fid) });
+      try { await S.assets.delete(fid); } catch { /* already gone */ }
+      v.remove(); toast("Removed");
+    } catch { toast("Couldn't remove. Try again."); }
+  });
+  document.body.appendChild(v);
+}, true);
 
 /* ---------------------------------------------------------------- start */
 (async function start() {
